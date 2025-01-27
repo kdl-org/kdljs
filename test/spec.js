@@ -101,13 +101,13 @@ describe('Official test suite', function () {
     describe(file, function () {
       const input = fs.readFileSync(path.join(KDL4J_INPUT_PATH, file), 'utf8')
       const expectedPath = path.join(KDL4J_PATH, 'expected_kdl', file)
+      const shouldFail = file.endsWith('_fail.kdl')
 
-      if (fs.existsSync(expectedPath)) {
-        const expected = fs.readFileSync(expectedPath, 'utf8')
-
+      if (!shouldFail) {
         if (KDL4J_BROKEN_OUTPUT_TESTS.has(file)) {
           it('parses', function () {
             const { output, errors } = parse(input)
+            const expected = fs.readFileSync(expectedPath, 'utf8')
             const parsedExpected = parse(expected).output
             assert.deepStrictEqual(errors, [])
             assert.deepStrictEqual(output, parsedExpected)
@@ -115,6 +115,7 @@ describe('Official test suite', function () {
         } else {
           it('parses and formats', function () {
             const { output, errors } = parse(input)
+            const expected = fs.readFileSync(expectedPath, 'utf8')
             assert.deepStrictEqual(errors, [])
             assert.strictEqual(format(output, KDL4J_OPTIONS), expected)
           })
