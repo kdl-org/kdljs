@@ -1,3 +1,17 @@
+## [0.3.1](https://github.com/kdl-org/kdljs/compare/v0.3.0...v0.3.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **parser:** allow slashdash and children block without node-space ([dd72a03](https://github.com/kdl-org/kdljs/commit/dd72a036db95e8f5112cca61335de1728d8cb528)), closes [kdl-org/kdl#499](https://github.com/kdl-org/kdl/issues/499)
+
+
+### Performance Improvements
+
+* **parser:** remove backtracking ([e093f8c](https://github.com/kdl-org/kdljs/commit/e093f8c490794ff9678463ae9e379100b73a95d4))
+
+
+
 # [0.3.0](https://github.com/kdl-org/kdljs/compare/v0.2.0...v0.3.0) (2025-01-08)
 
 
