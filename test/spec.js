@@ -129,3 +129,48 @@ describe('Official test suite', function () {
     })
   }
 })
+
+describe('Formatter', function () {
+  // All code points up to U+FFFF, except for surrogates
+  let string = ''
+  for (let codePoint = 0; codePoint <= 0xFFFF; codePoint++) {
+    if (codePoint < 0xD800 || codePoint > 0xDFFF) {
+      string += String.fromCodePoint(codePoint)
+    }
+  }
+
+  const document = prepareExpectations([{
+    name: string,
+    values: [string],
+    properties: { [string]: string },
+    tags: { name: string, values: [string], properties: { [string]: string } }
+  }])
+
+  const formatOptions = {
+    'default options': {},
+    'all escape options turned off': {
+      escapeNonPrintableAscii: false,
+      escapeCommon: false,
+      escapeLinespace: false
+    }
+  }
+
+  for (const [name, options] of Object.entries(formatOptions)) {
+    it(`formats all code points with ${name}`, function () {
+      const { output, errors } = parse(format(document, options))
+
+      if (errors.length) {
+        throw errors[0]
+      }
+
+      assert.deepStrictEqual(output, document)
+    })
+  }
+
+  it('escapes code points above U+FFFF', function () {
+    const document = prepareExpectations([{ values: ['\u{1F600}'] }])
+    assert.strictEqual(format(document, { escapeNonAscii: true }), 'node "\\u{1f600}"\n')
+    assert.strictEqual(format(document, { escapes: { 0x1F600: true } }), 'node "\\u{1f600}"\n')
+    assert.strictEqual(format(document, { escapes: { 0xD83D: true } }), 'node "\u{1F600}"\n')
+  })
+})
