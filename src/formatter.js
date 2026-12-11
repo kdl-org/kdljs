@@ -8,9 +8,10 @@ import { Identifier } from './parser/tokens.js'
 import { bannedIdentifiers } from './parser/base.js'
 
 /* eslint-disable no-control-regex */
-const linespace = /^[\r\n\u0085\u000C\u2028\u2029]$/
-const nonAscii = /^[^\x00-\x7F]$/
-const nonPrintableAscii = /^[\x00-\x19\x7F]$/
+const nonAscii = /^[^\x00-\x7F]$/u
+const nonPrintableAscii = /^[\x00-\x1F\x7F]$/
+// These always have to be escaped: quotes, backslashes, newlines, and disallowed literal code points
+const nonLiteral = /^["\\\x00-\x08\x0A-\x1F\x7F\x85\u200E\u200F\u2028-\u202E\u2066-\u2069\uFEFF]$/
 /* eslint-enable no-control-regex */
 const commonEscapes = {
   '\n': '\\n',
@@ -32,17 +33,13 @@ const identifierPattern = new RegExp('^(' + Identifier.PATTERN.source + ')$')
  * @return {boolean}
  */
 function shouldEscapeChar (value, options) {
-  const charCode = value.charCodeAt(0)
-
-  if (options.escapes[charCode]) {
+  if (options.escapes[value.codePointAt(0)]) {
     return true
-  } else if (value === '"' || value === '\\') {
+  } else if (nonLiteral.test(value)) {
     return true
   } else if (options.escapeCommon && value in commonEscapes) {
     return true
   } else if (options.escapeNonPrintableAscii && nonPrintableAscii.test(value)) {
-    return true
-  } else if (options.escapeLinespace && linespace.test(value)) {
     return true
   } else if (options.escapeNonAscii && nonAscii.test(value)) {
     return true
@@ -64,7 +61,7 @@ function formatChar (value, options) {
   } else if (value in commonEscapes) {
     return commonEscapes[value]
   } else {
-    return `\\u{${value.charCodeAt(0).toString(16)}}`
+    return `\\u{${value.codePointAt(0).toString(16)}}`
   }
 }
 
@@ -260,6 +257,8 @@ function processOptions (options) {
 }
 
 /**
+ * Characters that are not allowed in quoted strings (e.g. newlines) are always escaped.
+ *
  * @typedef Options
  * @memberof module:kdljs.formatter
  * @type {Object}
