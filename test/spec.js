@@ -52,6 +52,20 @@ describe('Custom tests', function () {
   }
 })
 
+describe('Format options', function () {
+  describe('printNullArgs', function () {
+    const { output } = parse('node (a)1 (b)#null (c)2 #null 3')
+
+    it('prints null values by default', function () {
+      assert.strictEqual(format(output), 'node (a)1 (b)#null (c)2 #null 3\n')
+    })
+
+    it('keeps the tags of other values when leaving out null values', function () {
+      assert.strictEqual(format(output, { printNullArgs: false }), 'node (a)1 (c)2 3\n')
+    })
+  })
+})
+
 const KDL4J_BROKEN_OUTPUT_TESTS = new Set([
   // Different float formats
   'hex.kdl',
