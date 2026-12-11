@@ -170,9 +170,9 @@ function formatProperty (key, value, tag, options) {
  * @return {string}
  */
 function formatNode (node, options, indent) {
-  let values = node.values
+  let values = node.values.map((value, index) => formatValue(value, node.tags.values[index], options))
   if (!options.printNullArgs) {
-    values = values.filter(value => value !== null)
+    values = values.filter((_, index) => node.values[index] !== null)
   }
 
   let properties = Object.keys(node.properties).sort()
@@ -183,7 +183,7 @@ function formatNode (node, options, indent) {
   const currentIndent = options.indentChar.repeat(options.indent * indent)
   const parts = [
     currentIndent + formatTag(node.tags.name, options) + formatIdentifier(node.name, options),
-    ...values.map((value, index) => formatValue(value, node.tags.values[index], options)),
+    ...values,
     ...properties.map(key => formatProperty(key, node.properties[key], node.tags.properties[key], options))
   ]
 
