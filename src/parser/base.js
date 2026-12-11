@@ -381,7 +381,7 @@ class BaseParser extends EmbeddedActionsParser {
         throw this.SAVE_ERROR(error)
       }
 
-      return String.fromCharCode(codepoint)
+      return this.ACTION(() => String.fromCodePoint(codepoint))
     })
 
     /**

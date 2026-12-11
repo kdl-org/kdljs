@@ -86,7 +86,7 @@ const Unicode = createToken({
   pattern: /([^\\"\x00-\x08\x0A-\x1F\x7F\x85\u200E\u200F\u2028-\u202E\u2066-\u2069\uD800-\uDFFF\uFEFF]|[\uD800-\uDBFF][\uDC00-\uDFFF])+/
 })
 const Escape = createToken({ name: 'Escape', pattern: /\\[nrt\\"bfs]/ })
-const UnicodeEscape = createToken({ name: 'UnicodeEscape', pattern: /\\u\{([0-9a-fA-F]{1,5}|10[0-9a-fA-F]{4})\}/ })
+const UnicodeEscape = createToken({ name: 'UnicodeEscape', pattern: /\\u\{(0?[0-9a-fA-F]{1,5}|10[0-9a-fA-F]{4})\}/ })
 const WhiteSpaceEscape = createToken({
   name: 'WhiteSpaceEscape',
   // eslint-disable-next-line no-control-regex

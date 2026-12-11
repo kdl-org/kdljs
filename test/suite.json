@@ -69,6 +69,12 @@
       }
     }
   ],
+  "esc_unicode_high": [
+    { "name": "node", "values": ["\ud800\udc00", "\ud83d\ude00", "\udbff\udfff"] }
+  ],
+  "esc_unicode_long": [
+    { "name": "node", "values": ["H", "\ud83d\ude00"] }
+  ],
   "multiline_string": [
     { "name": "node", "values": ["while (true) {\n  continue\n}"] }
   ],
