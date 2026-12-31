@@ -139,7 +139,7 @@ function applyMatcher (matcher, node) {
 
   if (!matcher.operator) {
     return value != null
-  } else if (!matcher.value) {
+  } else if (matcher.value === undefined) {
     throw new TypeError('Matcher with comparison operator requires comparison value, none given')
   } else if (typeof value !== typeof matcher.value) {
     throw new TypeError(`Matcher does not support coercion, ${typeof value} and ${typeof matcher.value} cannot be compared`)

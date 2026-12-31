@@ -4,7 +4,7 @@ import assert from 'node:assert'
 import path from 'node:path'
 import url from 'node:url'
 import fs from 'node:fs'
-import { parse, format } from '../src/index.js'
+import { parse, format, query } from '../src/index.js'
 
 function prepareExpectations (nodes) {
   return nodes.map(node => ({
@@ -63,6 +63,47 @@ describe('Format options', function () {
     it('keeps the tags of other values when leaving out null values', function () {
       assert.strictEqual(format(output, { printNullArgs: false }), 'node (a)1 (c)2 3\n')
     })
+  })
+})
+
+describe('Query', function () {
+  describe('comparison with falsy values', function () {
+    const { output } = parse(`
+      number 0 prop=0
+      number 1 prop=1
+      boolean #false prop=#false
+      boolean #true prop=#true
+      string "" prop=""
+      string "a" prop="a"
+      nothing #null prop=#null
+      "" 2
+    `)
+
+    const tests = {
+      'number[val() = 0]': [0],
+      'number[val() != 0]': [1],
+      'number[val() > 0]': [1],
+      'number[val() >= 0]': [0, 1],
+      'number[val() < 0]': [],
+      'number[val() <= 0]': [0],
+      'number[prop(prop) = 0]': [0],
+      'boolean[val() = #false]': [false],
+      'boolean[prop(prop) != #false]': [true],
+      'string[val() = ""]': [''],
+      'string[prop(prop) != ""]': ['a'],
+      'string[val() ^= ""]': ['', 'a'],
+      'string[val() $= ""]': ['', 'a'],
+      'string[val() *= ""]': ['', 'a'],
+      'nothing[val() = #null]': [null],
+      'nothing[prop(prop) != #null]': [],
+      '[name() = ""]': [2]
+    }
+
+    for (const [input, expected] of Object.entries(tests)) {
+      it(input, function () {
+        assert.deepStrictEqual(query(output, `${input} => val()`), expected)
+      })
+    }
   })
 })
 
